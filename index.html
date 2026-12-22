@@ -3,208 +3,212 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>War of Gods - 2D Arena</title>
+  <title>War of Gods - 2D Game</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body { background: #090612; color: #fff; overflow: hidden; width: 100vw; height: 100vh; }
-
-    /* Paksa Layar Landscape saat HP posisi Portrait */
-    #app-container {
-      width: 100vw; height: 100vh; position: relative;
-      background: radial-gradient(circle at 50% 35%, #2d1b4e 0%, #120a24 65%, #070410 100%);
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    @media screen and (orientation: portrait) {
-      #app-container {
-        width: 100vh; height: 100vw;
-        transform: rotate(90deg); transform-origin: top left;
-        position: absolute; top: 0; left: 100vw;
-      }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #05030a; color: #fff; width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
 
-    /* Efek Latar Belakang Kuil & Partikel */
-    .bg-pillars {
-      position: absolute; inset: 0; pointer-events: none; opacity: 0.15;
-      background-image: repeating-linear-gradient(90deg, transparent, transparent 80px, #d4af37 80px, #d4af37 95px);
+    /* Bingkai Layar Rasio 9:16 Portrait */
+    #game-frame {
+      width: 100%; max-width: 450px; height: 100%; max-height: 850px;
+      background: radial-gradient(circle at 50% 40%, #2d1b4e 0%, #130b24 65%, #080412 100%);
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      border-left: 1px solid #3a265c; border-right: 1px solid #3a265c; overflow: hidden;
     }
 
-    /* Header Lobby */
+    /* Header Atas */
     .header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 24px; background: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 100%);
-      border-bottom: 2px solid #b8860b; z-index: 10;
+      padding: 12px 16px; background: rgba(0, 0, 0, 0.65); border-bottom: 2px solid #d4af37; z-index: 10;
     }
-    .profile-box { display: flex; align-items: center; gap: 10px; }
-    .avatar-badge {
-      width: 38px; height: 38px; border-radius: 8px; background: linear-gradient(135deg, #ffd700, #b8860b);
-      color: #1a0d00; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+    .profile-box { display: flex; align-items: center; gap: 8px; }
+    .lvl-badge {
+      background: linear-gradient(135deg, #ffd700, #b8860b); color: #1a0d00;
+      font-weight: 900; font-size: 12px; padding: 6px 8px; border-radius: 6px; border: 1.5px solid #fff;
     }
-    .player-meta h4 { font-size: 14px; color: #ffd700; letter-spacing: 1px; }
-    .xp-bar { width: 110px; height: 6px; background: #222; border-radius: 3px; margin-top: 4px; overflow: hidden; border: 1px solid #555; }
-    .xp-fill { width: 45%; height: 100%; background: #00e5ff; }
-
-    .logo-header { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.6); }
-
-    .resources { display: flex; gap: 12px; }
+    .player-name { font-size: 13px; font-weight: bold; color: #ffd700; }
+    .resources { display: flex; gap: 8px; }
     .res-pill {
-      background: rgba(15, 10, 30, 0.9); border: 1.5px solid #d4af37; padding: 5px 14px;
-      border-radius: 20px; font-size: 13px; font-weight: bold; display: flex; align-items: center; gap: 6px;
+      background: rgba(20, 12, 38, 0.95); border: 1px solid #d4af37; padding: 4px 10px;
+      border-radius: 15px; font-size: 12px; font-weight: bold;
     }
 
-    /* Area Utama Lobby (Kiri: Menu | Tengah: Karakter Dewa | Kanan: Status & Mode) */
-    .lobby-main {
-      display: flex; flex: 1; align-items: center; justify-content: space-between;
-      padding: 10px 24px; z-index: 5; position: relative;
+    /* Judul Game */
+    .title-banner {
+      text-align: center; padding-top: 10px; z-index: 5;
+    }
+    .title-banner h1 {
+      font-size: 26px; font-weight: 900; letter-spacing: 3px; color: #ffd700;
+      text-shadow: 0 3px 12px rgba(255, 215, 0, 0.5);
     }
 
-    /* Panel Kiri */
-    .side-panel-left { display: flex; flex-direction: column; gap: 10px; width: 165px; }
-    .nav-btn {
-      background: linear-gradient(90deg, rgba(45,30,75,0.95), rgba(25,15,45,0.8));
-      border: 1.5px solid #d4af37; border-left: 5px solid #ffd700; color: #fff;
-      padding: 12px 14px; border-radius: 6px; text-align: left; font-weight: bold; font-size: 13px;
-      cursor: pointer; transition: 0.15s; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    /* Panggung Karakter Tengah */
+    .hero-showcase {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; padding: 0 16px; z-index: 5;
     }
-    .nav-btn:active { transform: scale(0.96); background: #3d2866; }
-
-    /* Panggung Tengah Karakter Dewa */
-    .hero-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; position: relative; }
-    .hero-selector { display: flex; align-items: center; gap: 20px; }
+    .selector-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+    }
     .arrow-btn {
-      width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.6);
+      width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 0, 0, 0.7);
       border: 2px solid #ffd700; color: #ffd700; font-size: 18px; font-weight: bold; cursor: pointer;
     }
-    .arrow-btn:active { transform: scale(0.9); }
+    .arrow-btn:active { transform: scale(0.9); background: #ffd700; color: #000; }
+
     .god-pedestal {
-      width: 170px; height: 170px; position: relative; display: flex; align-items: center; justify-content: center;
-      animation: floatGod 3s ease-in-out infinite;
+      width: 190px; height: 190px; display: flex; align-items: center; justify-content: center;
+      position: relative; animation: hoverAnim 2.8s ease-in-out infinite;
     }
-    @keyframes floatGod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-    .pedestal-ring {
-      position: absolute; bottom: 5px; width: 140px; height: 30px; border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(255,215,0,0.5), transparent 70%);
-      border: 1px solid rgba(255,215,0,0.4);
+    @keyframes hoverAnim { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .pedestal-glow {
+      position: absolute; bottom: 0; width: 150px; height: 28px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255, 215, 0, 0.55), transparent 70%);
+      border: 1px solid rgba(255, 215, 0, 0.4);
     }
-    .hero-title-box {
-      margin-top: 6px; background: rgba(0,0,0,0.75); border: 1px solid #d4af37;
-      padding: 5px 18px; border-radius: 15px; text-align: center;
-    }
-    .hero-title-box h3 { font-size: 15px; color: #ffd700; letter-spacing: 1px; }
-    .hero-title-box p { font-size: 11px; color: #bbb; }
 
-    /* Panel Kanan: Statistik & Tombol Battle */
-    .side-panel-right { width: 220px; display: flex; flex-direction: column; gap: 10px; }
-    .stats-card {
-      background: rgba(15, 10, 28, 0.85); border: 1.5px solid #b8860b; border-radius: 8px; padding: 10px;
+    .god-info-card {
+      margin-top: 10px; background: rgba(12, 8, 24, 0.85); border: 1.5px solid #d4af37;
+      border-radius: 12px; padding: 10px 16px; width: 100%; text-align: center;
     }
-    .stats-card h4 { font-size: 12px; color: #ffd700; margin-bottom: 6px; border-bottom: 1px solid #444; padding-bottom: 4px; }
-    .stat-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
-    .stat-val { color: #00ffcc; font-weight: bold; }
+    .god-info-card h2 { font-size: 18px; color: #ffd700; letter-spacing: 1px; }
+    .god-info-card p { font-size: 11px; color: #bbb; margin-bottom: 8px; }
+    .stats-grid {
+      display: flex; justify-content: space-around; border-top: 1px solid #333; padding-top: 8px; font-size: 12px;
+    }
+    .stats-grid span strong { color: #00ffcc; display: block; font-size: 14px; }
 
-    .btn-battle-main {
+    /* Menu Bawah (9:16 Ergonomis) */
+    .bottom-controls {
+      padding: 14px 16px 20px 16px; background: rgba(0, 0, 0, 0.75);
+      border-top: 1.5px solid rgba(212, 175, 55, 0.4); display: flex; flex-direction: column; gap: 10px; z-index: 10;
+    }
+    .btn-battle {
+      width: 100%; padding: 15px; border-radius: 12px; border: 2px solid #fff;
       background: linear-gradient(180deg, #ffcc00 0%, #ff6600 100%);
-      border: 2px solid #fff; border-radius: 10px; padding: 14px;
       color: #1f0900; font-size: 20px; font-weight: 900; letter-spacing: 2px;
-      cursor: pointer; box-shadow: 0 0 20px rgba(255, 136, 0, 0.7); text-align: center;
+      cursor: pointer; box-shadow: 0 0 20px rgba(255, 136, 0, 0.6);
     }
-    .btn-battle-main:active { transform: scale(0.95); }
+    .btn-battle:active { transform: scale(0.97); }
 
-    /* Modal / Popup (Upgrade & Setting) */
+    .sub-menu-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .nav-btn {
+      background: #1f1436; border: 1.5px solid #d4af37; border-radius: 8px; padding: 10px 6px;
+      color: #fff; font-size: 11px; font-weight: bold; cursor: pointer; text-align: center;
+    }
+    .nav-btn:active { background: #37245e; transform: scale(0.95); }
+
+    /* Modal Popup */
     .modal-overlay {
-      position: absolute; inset: 0; background: rgba(0,0,0,0.82); z-index: 50;
-      display: none; align-items: center; justify-content: center;
+      position: absolute; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-box {
-      width: 420px; background: #1a1030; border: 2px solid #ffd700; border-radius: 12px; padding: 18px;
+      width: 100%; background: #1a1030; border: 2px solid #ffd700; border-radius: 12px; padding: 16px;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #555; padding-bottom: 8px; }
-    .close-btn { background: #c0392b; border: none; color: #fff; padding: 4px 10px; border-radius: 5px; font-weight: bold; cursor: pointer; }
-    .upgrade-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); padding: 10px; border-radius: 8px; margin-bottom: 8px; }
-    .btn-buy { background: #27ae60; border: none; color: #fff; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #444; padding-bottom: 8px; margin-bottom: 12px;
+    }
+    .close-btn { background: #c0392b; border: none; color: #fff; padding: 5px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255, 255, 255, 0.07); padding: 12px; border-radius: 8px; margin-bottom: 8px;
+    }
+    .btn-action { background: #27ae60; border: none; color: #fff; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
 
-    /* Layar Arena Pertarungan 2D */
+    /* Layar Arena Pertarungan 9:16 */
     #battle-screen {
-      position: absolute; inset: 0; background: linear-gradient(180deg, #1b0f36 0%, #3d1c2e 75%, #1a120b 75%, #0d0905 100%);
-      z-index: 30; display: none; flex-direction: column; justify-content: space-between; padding: 12px 24px;
+      position: absolute; inset: 0; background: linear-gradient(180deg, #1b0f36 0%, #3d1c2e 68%, #1a120b 68%, #0d0905 100%);
+      z-index: 30; display: none; flex-direction: column; justify-content: space-between; padding: 14px;
     }
-    .hud-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-    .hp-container { flex: 1; }
-    .hp-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #ffd700; }
-    .hp-bar-bg { width: 100%; height: 18px; background: #222; border: 2px solid #fff; border-radius: 6px; overflow: hidden; }
-    .hp-bar-fill { height: 100%; background: linear-gradient(90deg, #ff3333, #ff9900); transition: width 0.25s; }
-    .vs-badge { font-size: 22px; font-weight: 900; color: #ffd700; }
+    .hud-stack { display: flex; flex-direction: column; gap: 10px; }
+    .hp-box { background: rgba(0, 0, 0, 0.6); padding: 8px 10px; border-radius: 8px; border: 1px solid #666; }
+    .hp-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; color: #ffd700; margin-bottom: 4px; }
+    .hp-track { width: 100%; height: 14px; background: #222; border-radius: 4px; overflow: hidden; border: 1px solid #fff; }
+    .hp-fill { height: 100%; background: linear-gradient(90deg, #ff2a2a, #ff9900); transition: width 0.25s; }
+    .hp-fill.enemy { background: linear-gradient(90deg, #9c27b0, #e91e63); }
 
-    .arena-field { flex: 1; position: relative; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 50px 25px 50px; }
-    .fighter-box { width: 130px; height: 130px; position: relative; transition: transform 0.15s; }
-    .dmg-popup {
-      position: absolute; top: -20px; left: 40px; font-size: 22px; font-weight: 900; color: #ffeb3b;
-      text-shadow: 0 2px 4px #000; opacity: 0; pointer-events: none; transition: 0.4s;
+    .arena-stage {
+      flex: 1; display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 0 12px 24px 12px; position: relative;
+    }
+    .fighter { width: 120px; height: 120px; position: relative; transition: transform 0.15s; }
+    .dmg-text {
+      position: absolute; top: -25px; left: 30px; font-size: 20px; font-weight: 900;
+      color: #ffeb3b; text-shadow: 0 2px 4px #000; opacity: 0; transition: 0.4s; pointer-events: none;
+    }
+    .turn-banner {
+      position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.75); border: 1px solid #ffd700; padding: 5px 14px;
+      border-radius: 20px; font-size: 12px; font-weight: bold; color: #ffd700; white-space: nowrap;
     }
 
-    .combat-controls { display: flex; justify-content: space-between; align-items: center; }
-    .skill-group { display: flex; gap: 12px; }
+    .battle-pad { display: flex; flex-direction: column; gap: 8px; }
+    .skill-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .skill-btn {
-      padding: 12px 18px; border-radius: 10px; border: 2px solid #ffd700; background: #261742;
-      color: #fff; font-weight: bold; font-size: 13px; cursor: pointer;
+      padding: 14px 8px; border-radius: 10px; border: 2px solid #ffd700;
+      background: #281747; color: #fff; font-weight: bold; font-size: 12px; cursor: pointer;
     }
-    .skill-btn:active { transform: scale(0.92); background: #ffd700; color: #000; }
-    .skill-ult { background: linear-gradient(135deg, #d32f2f, #ff6f00); border-color: #fff; }
+    .skill-btn:active { transform: scale(0.95); }
+    .skill-btn.ult { background: linear-gradient(135deg, #d32f2f, #ff6f00); border-color: #fff; }
+    .btn-retreat {
+      padding: 10px; border-radius: 8px; border: 1px solid #777; background: #222;
+      color: #ccc; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
   </style>
 </head>
-<body>
-  <div id="app-container">
-    <div class="bg-pillars"></div>
 
-    <!-- HEADER LOBBY -->
+<body>
+  <div id="game-frame">
+    <!-- HEADER -->
     <div class="header">
       <div class="profile-box">
-        <div class="avatar-badge" id="player-lvl-badge">LV.1</div>
-        <div class="player-meta">
-          <h4>CHAMPION</h4>
-          <div class="xp-bar"><div class="xp-fill" id="xp-bar-fill"></div></div>
-        </div>
+        <div class="lvl-badge" id="player-lvl-badge">LV.1</div>
+        <div class="player-name">CHAMPION</div>
       </div>
-      <div class="logo-header">WAR OF GODS</div>
       <div class="resources">
         <div class="res-pill">🪙 <span id="gold-display">1500</span></div>
         <div class="res-pill">💎 <span id="gem-display">50</span></div>
       </div>
     </div>
 
-    <!-- KONTEN UTAMA LOBBY -->
-    <div class="lobby-main">
-      <!-- Kiri: Tombol Fitur -->
-      <div class="side-panel-left">
-        <button class="nav-btn" onclick="bukaModal('modal-upgrade')">⚡ UPGRADE DEWA</button>
-        <button class="nav-btn" onclick="klaimHarian()">🎁 HADIAH HARIAN</button>
-        <button class="nav-btn" onclick="bukaModal('modal-setting')">⚙️ PENGATURAN</button>
+    <div class="title-banner">
+      <h1>WAR OF GODS</h1>
+    </div>
+
+    <!-- PANGGUNG KARAKTER DEWA -->
+    <div class="hero-showcase">
+      <div class="selector-row">
+        <button class="arrow-btn" onclick="gantiDewa(-1)">◀</button>
+        <div class="god-pedestal">
+          <div class="pedestal-glow"></div>
+          <div id="god-svg-container" style="width: 165px; height: 165px;"></div>
+        </div>
+        <button class="arrow-btn" onclick="gantiDewa(1)">▶</button>
       </div>
 
-      <!-- Tengah: Karakter Dewa -->
-      <div class="hero-stage">
-        <div class="hero-selector">
-          <button class="arrow-btn" onclick="gantiDewa(-1)">◀</button>
-          <div class="god-pedestal">
-            <div class="pedestal-ring"></div>
-            <div id="god-svg-container" style="width: 140px; height: 140px;"></div>
-          </div>
-          <button class="arrow-btn" onclick="gantiDewa(1)">▶</button>
-        </div>
-        <div class="hero-title-box">
-          <h3 id="lobby-god-name">ZEUS</h3>
-          <p id="lobby-god-role">DEWA PETIR & LANGIT</p>
+      <div class="god-info-card">
+        <h2 id="lobby-god-name">ZEUS</h2>
+        <p id="lobby-god-role">DEWA PETIR & LANGIT</p>
+        <div class="stats-grid">
+          <span>HP (Darah)<strong id="stat-hp">1000</strong></span>
+          <span>ATK (Serangan)<strong id="stat-atk">160</strong></span>
+          <span>Jurus Utama<strong id="stat-ult">Halilintar</strong></span>
         </div>
       </div>
+    </div>
 
-      <!-- Kanan: Status & Tombol Battle -->
-      <div class="side-panel-right">
-        <div class="stats-card">
-          <h4>STATUS DEWA (LV.<span id="god-lvl-text">1</span>)</h4>
-          <div class="stat-row"><span>HP (Darah):</span><span class="stat-val" id="stat-hp">1000</span></div>
-          <div class="stat-row"><span>ATK (Serangan):</span><span class="stat-val" id="stat-atk">150</span></div>
-          <div class="stat-row"><span>SKILL ULT:</span><span class="stat-val" id="stat-ult">Petir Zeus</span></div>
-        </div>
-        <button class="btn-battle-main" onclick="mulaiPertarungan()">⚔️ BATTLE</button>
+    <!-- MENU BAWAH -->
+    <div class="bottom-controls">
+      <button class="btn-battle" onclick="mulaiPertarungan()">⚔️ BATTLE</button>
+      <div class="sub-menu-row">
+        <button class="nav-btn" onclick="bukaModal('modal-upgrade')">⚡ UPGRADE</button>
+        <button class="nav-btn" onclick="klaimHarian()">🎁 HADIAH</button>
+        <button class="nav-btn" onclick="bukaModal('modal-setting')">⚙️ SETTING</button>
       </div>
     </div>
 
@@ -212,15 +216,15 @@
     <div class="modal-overlay" id="modal-upgrade">
       <div class="modal-box">
         <div class="modal-header">
-          <h3 style="color:#ffd700;">UPGRADE KEKUATAN DEWA</h3>
+          <h3 style="color:#ffd700; font-size:16px;">UPGRADE DEWA</h3>
           <button class="close-btn" onclick="tutupModal('modal-upgrade')">X</button>
         </div>
-        <div class="upgrade-item">
+        <div class="item-row">
           <div>
-            <strong>Tingkatkan Level Dewa</strong>
-            <div style="font-size:12px; color:#ccc;">+200 HP & +35 ATK permanen</div>
+            <strong style="font-size:14px;">Naikkan Level Dewa</strong>
+            <div style="font-size:11px; color:#ccc;">+200 HP & +35 ATK permanen</div>
           </div>
-          <button class="btn-buy" onclick="upgradeDewa()">🪙 <span id="upgrade-cost">500</span></button>
+          <button class="btn-action" onclick="upgradeDewa()">🪙 <span id="upgrade-cost">500</span></button>
         </div>
       </div>
     </div>
@@ -229,65 +233,63 @@
     <div class="modal-overlay" id="modal-setting">
       <div class="modal-box">
         <div class="modal-header">
-          <h3 style="color:#ffd700;">PENGATURAN GAME</h3>
+          <h3 style="color:#ffd700; font-size:16px;">PENGATURAN</h3>
           <button class="close-btn" onclick="tutupModal('modal-setting')">X</button>
         </div>
-        <div class="upgrade-item">
-          <span>Efek Getar & Animasi</span>
-          <button class="btn-buy" id="btn-fx" onclick="toggleFx()">AKTIF</button>
+        <div class="item-row">
+          <span style="font-size:13px;">Efek Animasi</span>
+          <button class="btn-action" id="btn-fx" onclick="toggleFx()">AKTIF</button>
         </div>
-        <div class="upgrade-item">
-          <span>Reset Progres Game</span>
+        <div class="item-row">
+          <span style="font-size:13px;">Hapus Simpanan Game</span>
           <button class="close-btn" onclick="resetData()">RESET</button>
         </div>
       </div>
     </div>
 
-    <!-- LAYAR ARENA PERTARUNGAN 2D -->
+    <!-- LAYAR ARENA PERTARUNGAN -->
     <div id="battle-screen">
-      <div class="hud-top">
-        <div class="hp-container">
-          <div class="hp-label"><span id="battle-p1-name">ZEUS</span><span id="battle-p1-hp-text">1000/1000</span></div>
-          <div class="hp-bar-bg"><div class="hp-bar-fill" id="battle-p1-bar" style="width:100%;"></div></div>
+      <div class="hud-stack">
+        <div class="hp-box">
+          <div class="hp-top"><span id="battle-enemy-name">HADES (BOT)</span><span id="battle-enemy-hp-text">1200/1200</span></div>
+          <div class="hp-track"><div class="hp-fill enemy" id="battle-enemy-bar" style="width:100%;"></div></div>
         </div>
-        <div class="vs-badge">VS</div>
-        <div class="hp-container">
-          <div class="hp-label"><span id="battle-enemy-name">HADES (BOT)</span><span id="battle-enemy-hp-text">1200/1200</span></div>
-          <div class="hp-bar-bg"><div class="hp-bar-fill" id="battle-enemy-bar" style="width:100%;"></div></div>
+        <div class="hp-box">
+          <div class="hp-top"><span id="battle-p1-name">ZEUS (KAMU)</span><span id="battle-p1-hp-text">1000/1000</span></div>
+          <div class="hp-track"><div class="hp-fill" id="battle-p1-bar" style="width:100%;"></div></div>
         </div>
       </div>
 
-      <div class="arena-field">
-        <div class="fighter-box" id="p1-fighter">
-          <div class="dmg-popup" id="p1-dmg">-100</div>
+      <div class="arena-stage">
+        <div class="turn-banner" id="battle-log">GILIRANMU MENYERANG!</div>
+        <div class="fighter" id="p1-fighter">
+          <div class="dmg-text" id="p1-dmg">-100</div>
           <div id="p1-sprite"></div>
         </div>
-        <div style="font-weight:bold; color:#ffd700; font-size:14px;" id="battle-log">GILIRANMU MENYERANG!</div>
-        <div class="fighter-box" id="enemy-fighter" style="transform: scaleX(-1);">
-          <div class="dmg-popup" id="enemy-dmg" style="transform: scaleX(-1);">-150</div>
+        <div class="fighter" id="enemy-fighter" style="transform: scaleX(-1);">
+          <div class="dmg-text" id="enemy-dmg" style="transform: scaleX(-1);">-150</div>
           <div id="enemy-sprite"></div>
         </div>
       </div>
 
-      <div class="combat-controls">
-        <button class="skill-btn" style="background:#555; border-color:#999;" onclick="keluarArena()">🏳️ MENYERAH</button>
-        <div class="skill-group">
+      <div class="battle-pad">
+        <div class="skill-row">
           <button class="skill-btn" onclick="serangMusuh('normal')">🗡️ SERANG BIASA</button>
-          <button class="skill-btn skill-ult" id="btn-ult-skill" onclick="serangMusuh('ult')">🔥 JURUS DEWA</button>
+          <button class="skill-btn ult" id="btn-ult-skill" onclick="serangMusuh('ult')">🔥 JURUS DEWA</button>
         </div>
+        <button class="btn-retreat" onclick="keluarArena()">🏳️ MENYERAH & KEMBALI KE LOBBY</button>
       </div>
     </div>
   </div>
   <script>
-    // Aset Karakter Dewa SVG 2D (Visual Karakter Asli)
-    const svgZeus = `<svg viewBox="0 0 100 100"><circle cx="50" cy="30" r="14" fill="#ffe0bd"/><path d="M35 32 Q50 55 65 32 Z" fill="#fff"/><path d="M32 22 Q50 5 68 22" stroke="#fff" stroke-width="6" fill="none"/><rect x="30" y="45" width="40" height="42" rx="8" fill="#f5f5f5" stroke="#ffd700" stroke-width="3"/><path d="M30 45 L70 85" stroke="#d4af37" stroke-width="6"/><polygon points="82,15 70,45 80,45 72,75 92,40 81,40" fill="#ffeb3b" stroke="#ff9800" stroke-width="1.5"/></svg>`;
-    const svgAres = `<svg viewBox="0 0 100 100"><circle cx="50" cy="30" r="14" fill="#e0ac69"/><path d="M34 25 L50 8 L66 25 Z" fill="#b71c1c" stroke="#ffd700" stroke-width="2"/><rect x="47" y="16" width="6" height="16" fill="#111"/><rect x="28" y="45" width="44" height="42" rx="6" fill="#8e0000" stroke="#ffd700" stroke-width="3"/><rect x="76" y="20" width="6" height="55" fill="#cfd8dc"/><rect x="68" y="55" width="22" height="5" fill="#ffd700"/></svg>`;
-    const svgPoseidon = `<svg viewBox="0 0 100 100"><circle cx="50" cy="30" r="14" fill="#f1c27d"/><polygon points="35,20 42,10 50,18 58,10 65,20" fill="#ffd700"/><rect x="30" y="45" width="40" height="42" rx="8" fill="#006064" stroke="#00e5ff" stroke-width="3"/><line x1="80" y1="15" x2="80" y2="85" stroke="#ffd700" stroke-width="4"/><path d="M70 25 L70 12 M80 25 L80 8 M90 25 L90 12 M70 25 L90 25" stroke="#ffd700" stroke-width="3" fill="none"/></svg>`;
+    const svgZeus = '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="28" r="14" fill="#ffe0bd"/><path d="M35 30 Q50 54 65 30 Z" fill="#ffffff"/><path d="M32 20 Q50 4 68 20" stroke="#ffffff" stroke-width="6" fill="none"/><rect x="30" y="44" width="40" height="44" rx="8" fill="#f5f5f5" stroke="#ffd700" stroke-width="3"/><path d="M30 44 L70 88" stroke="#d4af37" stroke-width="6"/><polygon points="82,12 68,45 80,45 70,78 94,38 81,38" fill="#ffeb3b" stroke="#ff9800" stroke-width="1.5"/></svg>';
+    const svgAres = '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="28" r="14" fill="#e0ac69"/><path d="M34 24 L50 6 L66 24 Z" fill="#b71c1c" stroke="#ffd700" stroke-width="2"/><rect x="47" y="15" width="6" height="16" fill="#111111"/><rect x="28" y="44" width="44" height="44" rx="6" fill="#8e0000" stroke="#ffd700" stroke-width="3"/><rect x="76" y="18" width="6" height="58" fill="#cfd8dc"/><rect x="68" y="55" width="22" height="5" fill="#ffd700"/></svg>';
+    const svgPoseidon = '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="28" r="14" fill="#f1c27d"/><polygon points="35,19 42,9 50,17 58,9 65,19" fill="#ffd700"/><rect x="30" y="44" width="40" height="44" rx="8" fill="#006064" stroke="#00e5ff" stroke-width="3"/><line x1="80" y1="14" x2="80" y2="86" stroke="#ffd700" stroke-width="4"/><path d="M70 24 L70 11 M80 24 L80 7 M90 24 L90 11 M70 24 L90 24" stroke="#ffd700" stroke-width="3" fill="none"/></svg>';
 
     const dataDewa = [
-      { id: 0, nama: "ZEUS", role: "DEWA PETIR & LANGIT", baseHp: 1000, baseAtk: 160, ult: "Halilintar Olympus", svg: svgZeus },
-      { id: 1, nama: "ARES", role: "DEWA PERANG & KEBERANIAN", baseHp: 1250, baseAtk: 140, ult: "Tebasan Murka", svg: svgAres },
-      { id: 2, nama: "POSEIDON", role: "DEWA LAUTAN & BADAI", baseHp: 1100, baseAtk: 155, ult: "Tsunami Trisula", svg: svgPoseidon }
+      { id: 0, nama: "ZEUS", role: "DEWA PETIR & LANGIT", baseHp: 1000, baseAtk: 160, ult: "Halilintar", svg: svgZeus },
+      { id: 1, nama: "ARES", role: "DEWA PERANG", baseHp: 1250, baseAtk: 140, ult: "Murka Ares", svg: svgAres },
+      { id: 2, nama: "POSEIDON", role: "DEWA LAUTAN", baseHp: 1100, baseAtk: 155, ult: "Tsunami", svg: svgPoseidon }
     ];
 
     let state = {
@@ -299,13 +301,20 @@
       fx: true
     };
 
-    // Muat data tersimpan di browser HP
-    if (localStorage.getItem("warOfGodsSave")) {
-      state = JSON.parse(localStorage.getItem("warOfGodsSave"));
-    }
+    try {
+      const saved = localStorage.getItem("warOfGodsSaveV2");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.levels)) {
+          state = parsed;
+        }
+      }
+    } catch (e) {}
 
     function simpanData() {
-      localStorage.setItem("warOfGodsSave", JSON.stringify(state));
+      try {
+        localStorage.setItem("warOfGodsSaveV2", JSON.stringify(state));
+      } catch (e) {}
     }
 
     function updateLobbyUI() {
@@ -320,7 +329,6 @@
       document.getElementById("god-svg-container").innerHTML = d.svg;
       document.getElementById("lobby-god-name").innerText = d.nama;
       document.getElementById("lobby-god-role").innerText = d.role;
-      document.getElementById("god-lvl-text").innerText = lvl;
       document.getElementById("stat-hp").innerText = maxHp;
       document.getElementById("stat-atk").innerText = atk;
       document.getElementById("stat-ult").innerText = d.ult;
@@ -333,19 +341,24 @@
       simpanData();
     }
 
-    function bukaModal(id) { document.getElementById(id).style.display = "flex"; }
-    function tutupModal(id) { document.getElementById(id).style.display = "none"; }
+    function bukaModal(id) {
+      document.getElementById(id).style.display = "flex";
+    }
+
+    function tutupModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
 
     function upgradeDewa() {
       const biaya = state.levels[state.dewaIndex] * 500;
       if (state.gold >= biaya) {
         state.gold -= biaya;
-        state.levels[state.dewaIndex]++;
+        state.levels[state.dewaIndex] += 1;
         simpanData();
         updateLobbyUI();
-        alert("Upgrade berhasil! Kekuatan dewa meningkat!");
+        alert("Upgrade berhasil! Level " + dataDewa[state.dewaIndex].nama + " naik menjadi LV." + state.levels[state.dewaIndex]);
       } else {
-        alert("Koin tidak cukup! Menangkan pertarungan untuk dapat koin.");
+        alert("Koin tidak cukup! Menangkan pertarungan untuk mendapat koin.");
       }
     }
 
@@ -356,9 +369,9 @@
         state.dailyClaimed = true;
         simpanData();
         updateLobbyUI();
-        alert("Hadiah harian diklaim: +1000 Koin & +20 Gem!");
+        alert("Hadiah harian berhasil diklaim: +1000 Koin & +20 Gem!");
       } else {
-        alert("Hadiah harian sudah kamu ambil hari ini!");
+        alert("Hadiah harian sudah kamu ambil!");
       }
     }
 
@@ -369,11 +382,10 @@
     }
 
     function resetData() {
-      localStorage.removeItem("warOfGodsSave");
+      localStorage.removeItem("warOfGodsSaveV2");
       location.reload();
     }
 
-    // SISTEM PERTARUNGAN 2D
     let battle = { p1Hp: 0, p1Max: 0, p1Atk: 0, enemyHp: 0, enemyMax: 0, giliranPemain: true, ultCooldown: false };
 
     function mulaiPertarungan() {
@@ -391,7 +403,7 @@
       battle.giliranPemain = true;
       battle.ultCooldown = false;
 
-      document.getElementById("battle-p1-name").innerText = d.nama;
+      document.getElementById("battle-p1-name").innerText = d.nama + " (KAMU)";
       document.getElementById("p1-sprite").innerHTML = d.svg;
       document.getElementById("battle-enemy-name").innerText = musuh.nama + " (BOT)";
       document.getElementById("enemy-sprite").innerHTML = musuh.svg;
@@ -415,57 +427,63 @@
       el.innerText = "-" + nilai;
       el.style.opacity = "1";
       el.style.top = "-45px";
-      setTimeout(() => { el.style.opacity = "0"; el.style.top = "-20px"; }, 500);
+      setTimeout(function() {
+        el.style.opacity = "0";
+        el.style.top = "-25px";
+      }, 500);
     }
 
     function serangMusuh(tipe) {
       if (!battle.giliranPemain) return;
       if (tipe === "ult" && battle.ultCooldown) {
-        alert("Jurus Dewa sedang mengisi ulang energi!");
+        alert("Jurus Dewa hanya bisa dipakai 1x per pertarungan!");
         return;
       }
 
       battle.giliranPemain = false;
-      let dmg = tipe === "ult" ? Math.floor(battle.p1Atk * 1.8) : battle.p1Atk;
+      const dmg = tipe === "ult" ? Math.floor(battle.p1Atk * 1.8) : battle.p1Atk;
       if (tipe === "ult") {
         battle.ultCooldown = true;
         document.getElementById("btn-ult-skill").style.opacity = "0.5";
       }
 
-      // Animasi maju
-      document.getElementById("p1-fighter").style.transform = "translateX(60px)";
-      setTimeout(() => { document.getElementById("p1-fighter").style.transform = "translateX(0)"; }, 200);
+      document.getElementById("p1-fighter").style.transform = "translateX(45px)";
+      setTimeout(function() {
+        document.getElementById("p1-fighter").style.transform = "translateX(0)";
+      }, 200);
 
       battle.enemyHp -= dmg;
       tampilDamage("enemy-dmg", dmg);
       updateBattleHUD();
 
       if (battle.enemyHp <= 0) {
-        setTimeout(() => {
+        setTimeout(function() {
           state.gold += 400;
           simpanData();
           updateLobbyUI();
-          alert("KEMENANGAN! Kamu mendapatkan +400 Koin!");
+          alert("MENANG! Kamu mendapatkan +400 Koin!");
           keluarArena();
         }, 500);
         return;
       }
 
-      document.getElementById("battle-log").innerText = "MUSUH BERSIAP MEMBALAS...";
-      setTimeout(giliranBot, 900);
+      document.getElementById("battle-log").innerText = "MUSUH MENYERANG BALIK...";
+      setTimeout(giliranBot, 850);
     }
 
     function giliranBot() {
       const musuhDmg = Math.floor(battle.p1Atk * 0.85);
-      document.getElementById("enemy-fighter").style.transform = "scaleX(-1) translateX(60px)";
-      setTimeout(() => { document.getElementById("enemy-fighter").style.transform = "scaleX(-1) translateX(0)"; }, 200);
+      document.getElementById("enemy-fighter").style.transform = "scaleX(-1) translateX(45px)";
+      setTimeout(function() {
+        document.getElementById("enemy-fighter").style.transform = "scaleX(-1) translateX(0)";
+      }, 200);
 
       battle.p1Hp -= musuhDmg;
       tampilDamage("p1-dmg", musuhDmg);
       updateBattleHUD();
 
       if (battle.p1Hp <= 0) {
-        setTimeout(() => {
+        setTimeout(function() {
           alert("KALAH! Upgrade Dewamu di Lobby agar lebih kuat.");
           keluarArena();
         }, 500);
@@ -484,3 +502,4 @@
   </script>
 </body>
 </html>
+
